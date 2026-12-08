@@ -1,7 +1,6 @@
 #!/bin/sh
 # Real server + curl + cookie jar. Exercises the session cookie, the CSRF
-# NOTE: drives examples/app (full-stack demo, moves to nim-nation/examples);
-# not run by helm CI.
+# drives apps/helm-app (full-stack demo); not run by helm CI.
 # double-submit and the SQLite store through the example app.
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -12,7 +11,10 @@ port=${PORT:-18099}
 jar="$tmp/jar"
 
 cd "$root"
-"$nimony" c -o:"$tmp/app" apps/helm-app/main.nim >/dev/null
+if [ ! -f apps/helm-app/nimony.paths ]; then
+  sh bootstrap.sh helm-app
+fi
+(cd apps/helm-app && "$nimony" c -o:"$tmp/app" src/main.nim >/dev/null)
 
 export STRATUS_PORT="$port"
 (cd "$tmp" && exec ./app >server.log 2>&1) &

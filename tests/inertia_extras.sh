@@ -6,9 +6,14 @@ root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 nimony=${NIMONY:-nimony}
 cd "$root"
 mkdir -p nimcache
+for app in inertia-live inertia-session; do
+  if [ ! -f "apps/$app/nimony.paths" ]; then
+    sh bootstrap.sh "$app"
+  fi
+done
 
-"$nimony" c -o:nimcache/it-inertia-live apps/inertia-live/main.nim
-"$nimony" c -o:nimcache/it-inertia-session apps/inertia-session/main.nim
+(cd apps/inertia-live && "$nimony" c -o:"$root/nimcache/it-inertia-live" src/main.nim)
+(cd apps/inertia-session && "$nimony" c -o:"$root/nimcache/it-inertia-session" src/main.nim)
 
 STRATUS_PORT=18084 ./nimcache/it-inertia-live >/tmp/it-inertia-live.log 2>&1 &
 live_pid=$!
@@ -20,7 +25,14 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-sleep 1
+for url in http://127.0.0.1:18084/ http://127.0.0.1:18086/subscribe; do
+  i=0
+  while [ $i -lt 50 ]; do
+    curl -s -o /dev/null "$url" && break
+    i=$((i + 1))
+    sleep 0.2
+  done
+done
 
 fail() {
   echo "inertia extras integration: FAIL: $1"

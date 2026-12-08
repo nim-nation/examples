@@ -1,0 +1,28 @@
+{
+  "name": "@examples/ui",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./app.css": "./src/views/app.css",
+    "./pages/*": "./src/pages/*",
+    "./views/*": "./src/views/*",
+    "./vite": "./src/vite.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@inertiajs/core": "catalog:",
+    "@nimgular/drift": "file:../../../drift",
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@solidjs/vite-plugin": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
+  }
+}

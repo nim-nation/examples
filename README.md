@@ -1,41 +1,95 @@
 # nim-nation examples
 
-Demos full-stack del stack Nimony: aplicaciones que importan **varios**
-paquetes a la vez. No viven en los repos de cada paquete porque cada repo
-debe compilar standalone, con solo sus dependencias declaradas; un demo que
-mezcla helm + breeze + siphon (o pulse + stratus, o helm + Inertia) rompería
-ese contrato en cualquiera de ellos. Acá sí: este repo declara todo.
+Monorepo de demos full-stack del stack Nimony: aplicaciones que importan
+**varios** paquetes a la vez. No viven en los repos de cada paquete porque
+cada repo debe compilar standalone, con solo sus dependencias declaradas;
+un demo que mezcla helm + breeze + siphon (o pulse + stratus, o helm +
+Inertia) rompería ese contrato en cualquiera de ellos. Acá sí: cada app es
+su propio paquete Nimony y declara todo lo que importa.
 
-| Demo |[`apps/helm-app/main.nim`](apps/helm-app/main.nim) | Sesiones server-side con helm, CSRF y store SQLite vía breeze; cookie jar con `curl` |
-|---|---|---|
-| `apps/inertia-live` | Live props de pulse sobre stratus: dos pestañas, un mensaje, broadcast sin eco al emisor |
-| `apps/inertia-session` | Sesiones + flash + errores de validación de helm integrados con Inertia |
+```
+apps/
+  helm-app/          paquete Nimony: sesiones helm + CSRF + SQLite (breeze)
+  inertia-live/      paquete Nimony: live props de pulse sobre stratus
+    ui/              paquete pnpm: entry Vite del demo live
+  inertia-session/   paquete Nimony: sesiones/flash/validación de helm + Inertia
+    ui/              paquete pnpm: entry Vite del demo session
+packages/
+  demokit/           paquete Nimony interno: helpers compartidos de los demos
+packages/ui/         paquete pnpm @examples/ui: pages/views compartidos + config Vite
+```
 
-Las dependencias se pinnean por tag (`URL#vX.Y.Z`) en `examples.nimble` y se
-resuelven con `pnak fetch` en `deps/`; nada de paths de hermanos.
+## Nimony (pnak)
+
+No hay manifiesto raíz: cada paquete tiene su `<paquete>.nimble` (con
+`srcDir = "src"`), su lockfile `pnak.nif` y su `deps/` (gitignored).
+Las dependencias externas se pinnean por tag (`URL#vX.Y.Z`) en el `.nimble`
+y `pnak pin` congela el closure exacto en `pnak.nif`; ese lockfile sí se
+commitea. `nimony.paths` se genera por app y no se versiona.
+
+Los paquetes internos (`packages/*`) no se clonan nunca: el consumidor
+declara `requires "file://../../../packages/demokit"` y `bootstrap.sh`
+escribe el *link file* `deps/demokit` con la ruta relativa a `packages/`
+(resuelta desde `deps/`). pnak detecta el link file, no clona, lee el
+`.nimble` del paquete linkeado para las deps transitivas y lo referencia
+en `nimony.paths`.
+
+```sh
+sh bootstrap.sh                 # todos los paquetes: link files + pnak fetch
+sh bootstrap.sh inertia-live    # uno solo
+make pin                        # pnak pin en todos: commitear los pnak.nif
+```
+
+Ojo con el lockfile: en pnak 0.1.0 `pnak fetch` desde `pnak.nif` pierde la
+línea `src` del paquete en `nimony.paths` (plan 07 del workspace). Acá es
+inofensivo porque las apps se compilan por path (`src/main.nim`, también
+importando módulos vecinos de su propio `src/`), verificado con los tests
+de integración. Si eso cambia, el upstream es el fix.
 
 ## Correr
 
 ```sh
-pnak fetch
-nimony c -o:bin/inertia-live apps/inertia-live/main.nim
-STRATUS_PORT=18084 ./bin/inertia-live
+make build                      # bootstrap + compila las tres apps en bin/
+./bin/inertia-live              # :18084 (entry /src/live.tsx)
+./bin/inertia-session           # :18086 (entry /src/session.tsx)
+./apps/helm-app/run.sh          # helm-app: compila si falta y corre en :8099
 ```
 
-Para la UI de Inertia (live/session), `ui/` trae la app Vite del repo de
-stratus: `pnpm install` y `pnpm dev` con `STRATUS_TARGET` apuntando al
-puerto del demo elegido (ver el comentario de cabecera de cada `main.nim`).
+## UI (pnpm workspace)
 
-El demo de helm trae su propio launcher: `./apps/helm-app/run.sh`
-(compila y corre; `.env` opcional en `apps/helm-app/`).
+Workspace pnpm en la raíz (`pnpm-workspace.yaml` + `pnpm-lock.yaml`
+commiteado). Versiones compartidas en `catalog:`; cada demo Inertia tiene
+su paquete UI mínimo (entry + `vite.config.ts`) y consume las pages/views
+compartidas de `@examples/ui` (core en `packages/ui/`), que también exporta la
+factory de Vite (`@examples/ui/vite`).
+
+```sh
+pnpm install                    # una sola vez, en la raíz
+cd apps/inertia-live/ui
+PORT=5176 STRATUS_TARGET=http://localhost:18084 pnpm dev -- --bypass-lock
+cd ../../inertia-session/ui
+PORT=5177 STRATUS_TARGET=http://localhost:18086 pnpm dev -- --bypass-lock
+
+pnpm run typecheck               # raíz: tsc en los 3 paquetes
+pnpm run build                   # raíz: vite build en los 3 paquetes
+```
+
+Excepción documentada: `@nimgular/drift` no está publicado en npm (su
+`dist/` no se versiona), así que cada paquete UI lo consume como
+dependencia `file:` al checkout hermano `drift/` (la raíz del workspace
+está en `nimony/`, junto a este repo), con la ruta relativa según la
+profundidad de cada paquete. `pnpm install` requiere ese checkout; el
+lado Nimony es standalone y no lo necesita (por eso CI no instala la UI).
+Publicar drift en npm es el plan 08 del workspace `nimony/plans/`.
 
 ## Tests
 
 ```sh
+make test
 sh tests/inertia_extras.sh   # live props + sesiones Inertia (puertos 18084/18086)
 sh tests/helm_session.sh     # sesión + CSRF + SQLite end-to-end (puerto 18099)
 ```
 
-CI corre ambos como job `integration` separado (cada script compila su app,
-levanta el servidor y ejercita con `curl`). El job `build` compila las tres
-apps en release.
+CI (`.github/workflows/ci.yml`) compila cada app en release como job de
+matriz (`build`) y después corre ambos scripts de integración contra
+servidores reales con `curl`.

@@ -1,0 +1,9 @@
+(.nif27)
+(stmts
+ (requires "https\3A//github.com/nim-nation/anchor" "e52a09e448b13a8ee57578b1057fc66bf99b0048")
+ (requires "file\3A//../../../packages/demokit" "beaddb49016b01557f0934a10c86a8dca9442b59")
+ (requires "https\3A//github.com/nim-nation/glyph" "b94952b084bbfa18ec694bdfe525987b2bc6dfcc")
+ (requires "https\3A//github.com/nim-nation/helm" "f8018621df095643a5570baf4ba3d66fa9ee675f")
+ (requires "https\3A//github.com/nim-nation/jot" "8dabfc84044239d82af0cbc2bf6f5ed7f67d33a4")
+ (requires "https\3A//github.com/nim-nation/stratus" "f36f332f95bbaa41293c5fa76797170440f1d504082235cc0bcbb6aea530c3b4")
+ (requires "https\3A//github.com/nim-nation/vessel" "770dfd9f54997bc6a93a7db10f189a53e0e5d0ce"))

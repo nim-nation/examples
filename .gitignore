@@ -1,8 +1,17 @@
-nimcache/
+# pnak: generated per app package (regenerate with ./bootstrap.sh).
+# Committed instead: <app>.nimble and pnak.nif (the lockfile).
 deps/
+nimony.paths
+nimcache/
 bin/
 *.db
 *.db-shm
 *.db-wal
 .env
 .DS_Store
+
+# pnpm workspace (ui/): install at the repo root, lockfile committed.
+node_modules/
+dist/
+**/.vite-*/
+*.tsbuildinfo

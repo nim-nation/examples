@@ -1,0 +1,13 @@
+packages:
+  - packages/ui
+  - apps/inertia-live/ui
+  - apps/inertia-session/ui
+catalog:
+  '@inertiajs/core': ^3.11.0
+  # @nimgular/drift is not catalogued: it is a file: sibling dep whose
+  # relative path differs per package depth (see each package.json).
+  '@solidjs/vite-plugin': ^3.0.1
+  '@solidjs/web': ^2.0.4
+  solid-js: ^2.0.4
+  typescript: ^7.0.2
+  vite: ^8.4.1

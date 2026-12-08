@@ -1,0 +1,9 @@
+{
+  "name": "nim-nation-examples",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "pnpm -r run typecheck",
+    "build": "pnpm -r run build"
+  }
+}
