@@ -1,0 +1,55 @@
+name: ci
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Application repo (not a package): custom jobs over the shared fetch-deps
+# composite. The nimony-ci reusable assumes a library-shaped package
+# (src/, ci/check.sh), which demos are not.
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: nim-nation/actions/fetch-deps@v1
+        with:
+          # Track nimony master HEAD; NIMONY_REF (when set) is the emergency pin.
+          ref: ${{ vars.NIMONY_REF || 'master' }}
+      - name: Build apps (release)
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/bin"
+          mkdir -p "$out"
+          for app in helm-app inertia-live inertia-session; do
+            nimony c -d:release -o:"$out/$app" "apps/$app/main.nim"
+          done
+      - name: Upload binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: examples-bin
+          path: ${{ runner.temp }}/bin
+          if-no-files-found: error
+          retention-days: 7
+
+  integration:
+    name: integration
+    needs: [build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: nim-nation/actions/fetch-deps@v1
+        with:
+          ref: ${{ vars.NIMONY_REF || 'master' }}
+      - name: Inertia extras (live props + sessions)
+        run: sh tests/inertia_extras.sh
+      - name: Helm session (SQLite + CSRF)
+        run: sh tests/helm_session.sh
