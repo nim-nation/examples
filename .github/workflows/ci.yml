@@ -1,6 +1,9 @@
 name: ci
 
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -9,9 +12,12 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# Application repo (not a package): custom jobs over the shared fetch-deps
-# composite. The nimony-ci reusable assumes a library-shaped package
-# (src/, ci/check.sh), which demos are not.
+# Nimony ref: master tracks upstream HEAD; NIMONY_REF pins a SHA when set.
+env:
+  NIMONY_REF: ${{ vars.NIMONY_REF || 'master' }}
+
+# Application repo (not a package): full-stack demos that need generated
+# assets, live servers and fixed ports. The jobs are custom on purpose.
 jobs:
   build:
     name: build
@@ -20,9 +26,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: nim-nation/actions/fetch-deps@v1
-        with:
-          # Track nimony master HEAD; NIMONY_REF (when set) is the emergency pin.
-          ref: ${{ vars.NIMONY_REF || 'master' }}
       - name: Build apps (release)
         run: |
           set -eu
@@ -47,8 +50,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: nim-nation/actions/fetch-deps@v1
-        with:
-          ref: ${{ vars.NIMONY_REF || 'master' }}
       - name: Inertia extras (live props + sessions)
         run: sh tests/inertia_extras.sh
       - name: Helm session (SQLite + CSRF)
