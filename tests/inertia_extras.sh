@@ -86,4 +86,22 @@ preserve=$(curl -s -b "$jar" -H 'X-Inertia: true' -H 'X-Inertia-Version: 1' \
   http://127.0.0.1:18086/subscribe)
 echo "$preserve" | grep -q '"preserveFragment":true' || fail "preserveFragment"
 
+# ---- demokit: env overrides (port + entry) -------------------------------
+# package demokit feeds both inertia demos; exercise it directly with a
+# non-default port and a custom entry so fallbacks cannot mask a regression.
+STRATUS_PORT=18096 STRATUS_INERTIA_ENTRY=/src/custom-entry.tsx \
+  ./nimcache/it-inertia-session >/tmp/it-inertia-env.log 2>&1 &
+env_pid=$!
+i=0
+while [ $i -lt 50 ]; do
+  curl -s -o /dev/null http://127.0.0.1:18096/subscribe && break
+  i=$((i + 1))
+  sleep 0.2
+done
+env_shell=$(curl -s http://127.0.0.1:18096/subscribe)
+kill "$env_pid" 2>/dev/null || true
+wait "$env_pid" 2>/dev/null || true
+echo "$env_shell" | grep -q 'custom-entry.tsx' || fail "demokit entryFromEnv override"
+echo "$env_shell" | grep -q '"component":"Session"' || fail "demokit portFromEnv override (port 18096)"
+
 echo "inertia extras integration: ok"

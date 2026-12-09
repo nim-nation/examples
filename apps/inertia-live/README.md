@@ -1,0 +1,30 @@
+# inertia-live
+
+Live props de pulse sobre un server Inertia de stratus: un chat en el que
+dos pestañas reciben el mismo mensaje por broadcast, y la pestaña que
+envía no recibe su propio broadcast dos veces (se excluye por
+`X-Socket-Id` y usa la respuesta del redirect).
+
+## Correr
+
+```sh
+# desde la raíz del repo, una vez:
+sh bootstrap.sh inertia-live
+pnpm install
+
+# terminal 1: server :18084
+cd apps/inertia-live && nimony c -o:../../bin/inertia-live src/main.nim && ../../bin/inertia-live
+
+# terminal 2: UI Vite :5176 (proxyea API y socket /live al server)
+cd apps/inertia-live/ui
+PORT=5176 STRATUS_TARGET=http://localhost:18084 pnpm dev -- --bypass-lock
+```
+
+Abrir http://localhost:5176/ en dos pestañas y mandar un mensaje desde
+una: la otra se actualiza sola.
+
+Config por entorno (vía `packages/demokit`): `STRATUS_PORT` (default
+18084) y `STRATUS_INERTIA_ENTRY` (default `/src/live.tsx`).
+
+La página `Chat` y el layout compartidos viven en `packages/ui`
+(`@examples/ui`); el entry de este demo está en `ui/src/live.tsx`.

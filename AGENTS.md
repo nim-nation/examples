@@ -47,6 +47,12 @@ Nimony. Leer antes de editar: `AGENTS.md` de la raíz del workspace
 - Al agregar una dep externa: línea `requires "URL#vX.Y.Z"` en el
   `.nimble` de la app (solo deps directas, pnak resuelve transitivas),
   `make pin`, commitear el `pnak.nif` actualizado.
+- Al agregar una app: crear `apps/<app>/<app>.nimble` + `src/main.nim` +
+  `README.md` (qué demuestra y cómo correrla), sumarla a la lista de
+  paquetes del README raíz y correr `make pin` (bootstrap y el Makefile
+  descubren las apps solas desde `apps/*/`). Si es un demo Inertia,
+  además: paquete `apps/<app>/ui/` inscripto en `pnpm-workspace.yaml`,
+  tsconfig que extienda la base, drift con la profundidad correcta.
 - Al agregar un paquete interno: crear `packages/<name>/<name>.nimble`
   + `src/`, declararlo en el consumidor con
   `requires "file://../../../packages/<name>"` y correr el bootstrap

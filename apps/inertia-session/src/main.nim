@@ -7,7 +7,7 @@
 ##   ../../bin/inertia-session
 ##
 ## Then, in apps/inertia-session/ui/ (pnpm workspace member of this repo):
-##   PORT=5177 STRATUS_TARGET=http://localhost:18085 pnpm dev -- --bypass-lock
+##   PORT=5177 STRATUS_TARGET=http://localhost:18086 pnpm dev -- --bypass-lock
 
 import std/[syncio, strutils, json, logging]
 import stratus

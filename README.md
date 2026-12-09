@@ -19,6 +19,27 @@ packages/
 packages/ui/         paquete pnpm @examples/ui: pages/views compartidos + config Vite
 ```
 
+- [apps/helm-app](apps/helm-app/README.md) — sesiones + CSRF + SQLite
+- [apps/inertia-live](apps/inertia-live/README.md) — live props (pulse)
+- [apps/inertia-session](apps/inertia-session/README.md) — sesiones + flash (helm)
+- [packages/demokit](packages/demokit/README.md) — helpers internos compartidos
+- [packages/ui](packages/ui/README.md) — core pnpm compartido de la UI
+
+## Requisitos
+
+- Toolchain Nimony en `PATH`: `nimony` 0.6.5, `pnak` 0.1.0 y `nifler`
+  junto a pnak (pnak parsea los `.nimble` con nifler). Sin esto,
+  `bootstrap.sh` no corre.
+- `git` en `PATH` (pnak clona las dependencias externas con git).
+- Solo para la UI: Node.js + pnpm, y un checkout de drift hermano de este
+  repo (en el layout del workspace: `nimony/drift/` junto a `nimony/examples/`):
+
+  ```sh
+  git clone https://github.com/nim-nation/drift ../drift   # desde nimony/
+  ```
+
+  Sin ese checkout, `pnpm install` falla; el lado Nimony no lo necesita.
+
 ## Nimony (pnak)
 
 No hay manifiesto raíz: cada paquete tiene su `<paquete>.nimble` (con
@@ -90,6 +111,6 @@ sh tests/inertia_extras.sh   # live props + sesiones Inertia (puertos 18084/1808
 sh tests/helm_session.sh     # sesión + CSRF + SQLite end-to-end (puerto 18099)
 ```
 
-CI (`.github/workflows/ci.yml`) compila cada app en release como job de
-matriz (`build`) y después corre ambos scripts de integración contra
-servidores reales con `curl`.
+CI (`.github/workflows/ci.yml`) instala el toolchain y las dependencias,
+compila las apps en release y corre ambos scripts de integración contra
+servidores reales con `curl`. No instala la UI (drift, ver arriba).

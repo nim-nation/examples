@@ -9,7 +9,8 @@ pin:
 build: bootstrap
 	mkdir -p bin
 	root=$$(pwd); \
-	for app in helm-app inertia-live inertia-session; do \
+	for dir in apps/*/; do \
+	  app=$$(basename $$dir); \
 	  (cd apps/$$app && nimony c -d:release -o:$$root/bin/$$app src/main.nim) || exit 1; \
 	done
 

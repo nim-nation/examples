@@ -22,7 +22,13 @@ if [ "${1:-}" = "--pin" ]; then
   shift
 fi
 apps="$*"
-[ -n "$apps" ] || apps="helm-app inertia-live inertia-session"
+if [ -z "$apps" ]; then
+  for dir in "$root"/apps/*/; do
+    [ -d "$dir" ] || continue
+    name=$(basename "$dir")
+    [ -f "$dir/$name.nimble" ] && apps="$apps $name"
+  done
+fi
 pnak=${PNAK:-pnak}
 
 for app in $apps; do
