@@ -47,6 +47,11 @@ Nimony. Leer antes de editar: `AGENTS.md` de la raíz del workspace
 - Al agregar una dep externa: línea `requires "URL#vX.Y.Z"` en el
   `.nimble` de la app (solo deps directas, pnak resuelve transitivas),
   `make pin`, commitear el `pnak.nif` actualizado.
+- Packaging: `scripts/package.sh <app>` (`make dist APP=<app>`) genera
+  `dist/<app>/` (gitignored, no commitear bundles): binario release +
+  `ui-dist/` si hay UI + `.env.example` + README. El binario es para el
+  OS/arch de build. Hasta que stratus sirva estáticos (plan 09), los
+  bundles Inertia necesitan un proxy que sirva `ui-dist/` en `/assets/`.
 - Al agregar una app: crear `apps/<app>/<app>.nimble` + `src/main.nim` +
   `README.md` (qué demuestra y cómo correrla), sumarla a la lista de
   paquetes del README raíz y correr `make pin` (bootstrap y el Makefile

@@ -1,4 +1,6 @@
-.PHONY: bootstrap pin build test
+.PHONY: bootstrap pin build test dist
+
+APP ?= inertia-live
 
 bootstrap:
 	sh bootstrap.sh
@@ -17,3 +19,6 @@ build: bootstrap
 test:
 	sh tests/inertia_extras.sh
 	sh tests/helm_session.sh
+
+dist:
+	sh scripts/package.sh $(APP)

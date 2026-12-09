@@ -76,6 +76,22 @@ make build                      # bootstrap + compila las tres apps en bin/
 ./apps/helm-app/run.sh          # helm-app: compila si falta y corre en :8099
 ```
 
+## Producción (dist/)
+
+```sh
+make dist APP=inertia-live        # o helm-app / inertia-session
+```
+
+Genera `dist/<app>/` (gitignored): binario release para el OS/arch de
+build, `ui-dist/` si la app tiene UI, `.env.example` y un README de
+corrida. Nada del monorepo viaja adentro.
+
+Salvedades conocidas: el binario no sirve los assets de la UI (hace
+falta un proxy estático delante, ver el README del bundle) y las apps
+usan configs de desarrollo (`development*`, store en memoria en
+inertia-session, key conocida de fallback en helm-app si falta la env).
+Todo eso es el plan 09 del workspace: *nimony/plans/09-production-readiness.md*.
+
 ## UI (pnpm workspace)
 
 Workspace pnpm en la raíz (`pnpm-workspace.yaml` + `pnpm-lock.yaml`
