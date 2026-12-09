@@ -49,8 +49,10 @@ Nimony. Leer antes de editar: `AGENTS.md` de la raíz del workspace
   `make pin`, commitear el `pnak.nif` actualizado.
 - Packaging: `scripts/package.sh <app>` (`make dist APP=<app>`) genera
   `dist/<app>/` (gitignored, no commitear bundles): binario release +
-  `ui-dist/` si hay UI + `.env.example` + README. El binario es para el
-  OS/arch de build. Hasta que stratus sirva estáticos (plan 09), los
+  `ui-dist/` si hay UI + `.env.example` + `run.sh` (carga `.env` en el
+  entorno; los binarios Inertia leen process env vía demokit, nunca un
+  `.env`) + README. El binario es para el
+  OS/arch de build. Hasta que stratus sirva estáticos (planes 09/10), los
   bundles Inertia necesitan un proxy que sirva `ui-dist/` en `/assets/`.
 - Al agregar una app: crear `apps/<app>/<app>.nimble` + `src/main.nim` +
   `README.md` (qué demuestra y cómo correrla), sumarla a la lista de
