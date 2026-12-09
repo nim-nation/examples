@@ -23,7 +23,9 @@ PORT=5176 STRATUS_TARGET=http://localhost:18084 pnpm dev -- --bypass-lock
 Abrir http://localhost:5176/ en dos pestañas y mandar un mensaje desde
 una: la otra se actualiza sola.
 
-Config por entorno (vía `packages/demokit`): `STRATUS_PORT` (default
+Config por entorno: al arrancar, `loam/boot` carga el `.env` del cwd
+si existe (el env del proceso gana sobre el archivo), y demokit lee
+del proceso. Defaults sin `.env` ni env: `STRATUS_PORT` (default
 18084) y `STRATUS_INERTIA_ENTRY` (default `/src/live.tsx`).
 
 La página `Chat` y el layout compartidos viven en `packages/ui`

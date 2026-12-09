@@ -86,10 +86,11 @@ Genera `dist/<app>/` (gitignored): binario release para el OS/arch de
 build, `ui-dist/` si la app tiene UI, `.env.example` y un README de
 corrida. Nada del monorepo viaja adentro.
 
-Los bundles Inertia traen `run.sh`, que carga el `.env` en el entorno
-del proceso (el binario solo lee env del proceso, nunca un `.env`; sin
-eso cae al entry de dev `/src/session.tsx` y el navegador no encuentra
-nada). Salvedad conocida: el binario no sirve los assets de la UI (hace
+Los bundles Inertia leen `.env` al arrancar vía `loam/boot` (como
+helm-app; el env del proceso gana sobre el archivo). Sin `.env` el
+entry cae al de dev (`/src/session.tsx`) y no hay UI: copiar
+`.env.example` primero. Salvedad conocida: el binario no sirve los
+assets de la UI (hace
 falta un proxy estático delante, ver el README del bundle) y las apps
 usan configs de desarrollo (`development*`, store en memoria en
 inertia-session, key conocida de fallback en helm-app si falta la env).

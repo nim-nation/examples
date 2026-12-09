@@ -24,7 +24,9 @@ Abrir http://localhost:5177/subscribe: enviar vacío muestra los dos
 errores; enviar nombre y un email válido muestra el flash de bienvenida.
 `/fragment` demuestra `preserveFragment` (409 + `X-Inertia-Redirect`).
 
-Config por entorno (vía `packages/demokit`): `STRATUS_PORT` (default
+Config por entorno: al arrancar, `loam/boot` carga el `.env` del cwd
+si existe (el env del proceso gana sobre el archivo), y demokit lee
+del proceso. Defaults sin `.env` ni env: `STRATUS_PORT` (default
 18086) y `STRATUS_INERTIA_ENTRY` (default `/src/session.tsx`).
 
 La página `Session` y el layout compartidos viven en `packages/ui`

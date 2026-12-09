@@ -14,6 +14,11 @@ import stratus
 import jot
 import helm
 import demokit
+import loam/boot
+
+# Boot: carga .env (si existe) al proceso vía loam/boot, como helm-app.
+# El env del proceso gana sobre el archivo; demokit lee del proceso.
+let configEnv = loadOrExit(@[".env"])
 
 installConsoleLogger()
 

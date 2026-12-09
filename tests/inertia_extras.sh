@@ -20,7 +20,7 @@ live_pid=$!
 STRATUS_PORT=18086 ./nimcache/it-inertia-session >/tmp/it-inertia-session.log 2>&1 &
 session_pid=$!
 cleanup() {
-  kill "$live_pid" "$session_pid" 2>/dev/null || true
+  kill "$live_pid" "$session_pid" ${env_pid:-0} ${dotenv_pid:-0} 2>/dev/null || true
   wait "$live_pid" "$session_pid" 2>/dev/null || true
 }
 trap cleanup EXIT INT TERM
@@ -103,5 +103,25 @@ kill "$env_pid" 2>/dev/null || true
 wait "$env_pid" 2>/dev/null || true
 echo "$env_shell" | grep -q 'custom-entry.tsx' || fail "demokit entryFromEnv override"
 echo "$env_shell" | grep -q '"component":"Session"' || fail "demokit portFromEnv override (port 18096)"
+
+# ---- loam/boot: .env file loading ----------------------------------------
+# The inertia apps load .env at boot via loam/boot (like helm-app); the
+# process environment wins over the file. Run from a tmpdir whose only
+# config source is the .env file.
+envdir=$(mktemp -d "${TMPDIR:-/tmp}/inertia-session-env.XXXXXX")
+printf 'STRATUS_PORT=18097\nSTRATUS_INERTIA_ENTRY=/src/from-dotenv.tsx\n' > "$envdir/.env"
+(cd "$envdir" && unset STRATUS_PORT STRATUS_INERTIA_ENTRY && exec "$root/nimcache/it-inertia-session" >server.log 2>&1) &
+dotenv_pid=$!
+i=0
+while [ $i -lt 50 ]; do
+  curl -s -o /dev/null http://127.0.0.1:18097/subscribe && break
+  i=$((i + 1))
+  sleep 0.2
+done
+dotenv_shell=$(curl -s http://127.0.0.1:18097/subscribe)
+kill "$dotenv_pid" 2>/dev/null || true
+wait "$dotenv_pid" 2>/dev/null || true
+rm -rf "$envdir"
+echo "$dotenv_shell" | grep -q 'from-dotenv.tsx' || fail "loam .env entry loading (port 18097)"
 
 echo "inertia extras integration: ok"

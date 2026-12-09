@@ -5,8 +5,6 @@
 #     <app>            release binary (built for THIS os/arch)
 #     ui-dist/         Vite build output (only apps with ui/)
 #     .env.example     runtime config template
-#     run.sh           loads .env into the process env (Inertia apps only:
-#                      their binaries read process env, never a .env file)
 #     README.md        how to run this bundle
 #
 # Nothing else travels: no deps/, no nimony.paths, no node_modules, no
@@ -31,11 +29,10 @@ case "$app" in
   inertia-session) port=18086; entry=/assets/app.js; uipkg=@examples/inertia-session-ui ;;
   helm-app)        port=8099 ;;
 esac
-run_cmd="./$app"
 
 sh "$root/bootstrap.sh" "$app"
 mkdir -p "$out"
-rm -f "$out/$app"
+rm -f "$out/$app" "$out/run.sh"
 (cd "$dir" && nimony c -d:release -o:"$out/$app" src/main.nim)
 echo "binary: dist/$app/$app"
 
@@ -44,20 +41,7 @@ if [ -d "$dir/ui" ]; then
   rm -rf "$out/ui-dist"
   cp -R "$dir/ui/dist" "$out/ui-dist"
   printf 'STRATUS_PORT=%s\nSTRATUS_INERTIA_ENTRY=%s\n' "$port" "$entry" > "$out/.env.example"
-  run_cmd="./run.sh"
-  {
-    printf '%s\n' '#!/bin/sh'
-    printf '%s\n' "# Run $app with the .env next to this script loaded into the process"
-    printf '%s\n' '# environment (the binary itself reads process env only).'
-    printf '%s\n' 'set -eu'
-    printf '%s\n' 'here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)'
-    printf '%s\n' 'if [ -f "$here/.env" ]; then'
-    printf '%s\n' '  set -a; . "$here/.env"; set +a'
-    printf '%s\n' 'fi'
-    printf 'exec "$here/%s" "$@"\n' "$app"
-  } > "$out/run.sh"
-  chmod +x "$out/run.sh"
-  echo "ui:     dist/$app/ui-dist (entry $entry, run via ./run.sh)"
+  echo "ui:     dist/$app/ui-dist (entry $entry)"
 else
   [ -f "$dir/.env.example" ] && cp "$dir/.env.example" "$out/.env.example"
 fi
@@ -73,7 +57,7 @@ The binary is built for this OS/arch only.
 
 \`\`\`sh
 cp .env.example .env   # adjust values as needed
-$run_cmd
+./$app
 \`\`\`
 EOF
 if [ -d "$dir/ui" ]; then
