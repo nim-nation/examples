@@ -87,14 +87,30 @@ build, `ui-dist/` si la app tiene UI, `.env.example` y un README de
 corrida. Nada del monorepo viaja adentro.
 
 Los bundles Inertia leen `.env` al arrancar vía `loam/boot` (como
-helm-app; el env del proceso gana sobre el archivo). Sin `.env` el
-entry cae al de dev (`/src/session.tsx`) y no hay UI: copiar
-`.env.example` primero. Salvedad conocida: el binario no sirve los
-assets de la UI (hace
-falta un proxy estático delante, ver el README del bundle) y las apps
-usan configs de desarrollo (`development*`, store en memoria en
-inertia-session, key conocida de fallback en helm-app si falta la env).
-Todo eso es el plan 09 del workspace: *nimony/plans/09-production-readiness.md*.
+helm-app; el env del proceso gana sobre el archivo). En el repo no hay
+`.env`: los demos corren con los defaults de dev (`/src/*.tsx`, Vite
+sirve). `make dist` **genera** `.env.example` en `dist/<app>/` con el
+entry del bundle (`/assets/app.js`) y el puerto; copiarlo a `.env` al
+lado del binario antes de correr. El binario sirve `ui-dist/` él mismo (el
+adapter lo lee al boot, sin proxy); un rebuild de la UI requiere reiniciar.
+Las
+apps siguen usando configs de desarrollo (`development*`, store en
+memoria en inertia-session, key conocida de fallback en helm-app si falta
+la env).
+
+### Deuda antes de producción
+
+Los bundles ya no necesitan proxy, pero los demos **no son producción**:
+
+- `helm-app`: `developmentSessionConfig` + `developmentCsrfConfig`, y una
+  key conocida de fallback si falta `ANCHOR_COOKIE_KEY`.
+- `inertia-session`: `newMemoryStore()` (las sesiones se pierden al
+  reiniciar) + `developmentSessionConfig`.
+- `inertia-live`: estado, hub y mensajes en memoria; una sola instancia.
+
+El hardening —`APP_ENV=production`, sin key de fallback, store SQLite y
+configs de producción— es el workstream B de
+*nimony/plans/09-production-readiness.md*.
 
 ## UI (pnpm workspace)
 

@@ -10,8 +10,9 @@
 # Nothing else travels: no deps/, no nimony.paths, no node_modules, no
 # monorepo. Usage: sh scripts/package.sh <app>
 #
-# Inertia apps: the bundle expects a static host in front (see the bundle
-# README) until stratus grows static asset serving (nimony/plans/10).
+# Inertia apps: the binary serves its own build. It reads ui-dist/assets at
+# boot (the adapter ui path) and answers /assets/* from memory, so no
+# reverse proxy is needed.
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 app=${1:?usage: package.sh <app>}
@@ -40,6 +41,11 @@ if [ -d "$dir/ui" ]; then
   (cd "$root" && pnpm install --frozen-lockfile >/dev/null && pnpm --filter "$uipkg" build >/dev/null)
   rm -rf "$out/ui-dist"
   cp -R "$dir/ui/dist" "$out/ui-dist"
+  # The bundle must not ship an entry the binary cannot serve.
+  test -f "$out/ui-dist/assets/app.js" || {
+    echo "package: ui-dist/assets/app.js missing after the Vite build" >&2
+    exit 1
+  }
   printf 'STRATUS_PORT=%s\nSTRATUS_INERTIA_ENTRY=%s\n' "$port" "$entry" > "$out/.env.example"
   echo "ui:     dist/$app/ui-dist (entry $entry)"
 else
@@ -65,12 +71,12 @@ cat >> "$out/README.md" <<'EOF'
 
 ## Serving the UI
 
-The server only renders the Inertia shell, which loads the entry module
-(STRATUS_INERTIA_ENTRY, default /assets/app.js). It does not serve static
-files yet, so put a reverse proxy in front: serve ui-dist/ under
-/assets/ and proxy everything else (including the /live socket upgrade)
-to this binary. See nimony/plans/09-production-readiness.md and
-nimony/plans/10-stratus-static-assets.md.
+The binary serves the Vite build itself. On boot it reads ui-dist/assets
+(relative to this directory) into memory and answers GET /assets/<file>:
+the entry /assets/app.js plus chunks and the CSS the shell links. No
+reverse proxy or static host is needed. Run the binary from this
+directory (the .env and ui-dist paths are relative to it), or rebuild and
+restart after changing ui-dist: the assets are a boot-time snapshot.
 EOF
 else
 cat >> "$out/README.md" <<'EOF'

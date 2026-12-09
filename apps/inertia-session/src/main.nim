@@ -26,7 +26,7 @@ let sessionStore = newMemoryStore()
 let sessionCfg = developmentSessionConfig()
 
 proc subscribePage(x: Exchange) {.passive.} =
-  x.respondPage(page("Session")
+  x.respond(page("Session")
     .put("plans", @["Free", "Pro"])
     .withTitle("Subscribe"))
 
@@ -66,7 +66,8 @@ proc fragment(x: Exchange) {.passive.} =
 let adapter = withInertiaSessions(inertia(
   version = "1",
   title = "Nimony × drift — session",
-  entry = entryFromEnv("/src/session.tsx")))
+  entry = entryFromEnv("/src/session.tsx"),
+  ui = "ui-dist/assets"))
 
 let app = stratus(newGraph())
   .around(withSessions(sessionStore, sessionCfg))

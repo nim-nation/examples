@@ -20,7 +20,7 @@ live_pid=$!
 STRATUS_PORT=18086 ./nimcache/it-inertia-session >/tmp/it-inertia-session.log 2>&1 &
 session_pid=$!
 cleanup() {
-  kill "$live_pid" "$session_pid" ${env_pid:-0} ${dotenv_pid:-0} 2>/dev/null || true
+  kill "$live_pid" "$session_pid" ${env_pid:-0} ${dotenv_pid:-0} ${asset_pid:-0} 2>/dev/null || true
   wait "$live_pid" "$session_pid" 2>/dev/null || true
 }
 trap cleanup EXIT INT TERM
@@ -123,5 +123,47 @@ kill "$dotenv_pid" 2>/dev/null || true
 wait "$dotenv_pid" 2>/dev/null || true
 rm -rf "$envdir"
 echo "$dotenv_shell" | grep -q 'from-dotenv.tsx' || fail "loam .env entry loading (port 18097)"
+
+# ---- the binary serves its own build -------------------------------------
+# A production bundle is the binary plus ui-dist/ next to it: no proxy. The
+# synthesized dist keeps this green in CI, which builds no Vite UI.
+assetdir=$(mktemp -d "${TMPDIR:-/tmp}/inertia-assets.XXXXXX")
+mkdir -p "$assetdir/ui-dist/assets"
+printf 'console.log("bundled-app");\n' > "$assetdir/ui-dist/assets/app.js"
+printf 'body{color:red}\n' > "$assetdir/ui-dist/assets/session.css"
+(cd "$assetdir" && STRATUS_PORT=18098 STRATUS_INERTIA_ENTRY=/assets/app.js \
+  exec "$root/nimcache/it-inertia-session" >server.log 2>&1) &
+asset_pid=$!
+i=0
+while [ $i -lt 50 ]; do
+  curl -s -o /dev/null http://127.0.0.1:18098/subscribe && break
+  i=$((i + 1))
+  sleep 0.2
+done
+
+curl -s -D "$assetdir/app.h" -o "$assetdir/app.out" http://127.0.0.1:18098/assets/app.js
+grep -q '200' "$assetdir/app.h" || fail "bundle app.js status"
+grep -qi '^Content-Type: text/javascript' "$assetdir/app.h" || fail "bundle app.js type"
+grep -q 'bundled-app' "$assetdir/app.out" || fail "bundle app.js bytes"
+grep -qi '^Cache-Control: no-cache' "$assetdir/app.h" || fail "stable name revalidates"
+etag=$(grep -i '^ETag:' "$assetdir/app.h" | tr -d '\r' | cut -d' ' -f2-)
+[ -n "$etag" ] || fail "bundle app.js etag"
+
+curl -s -D "$assetdir/css.h" -o /dev/null http://127.0.0.1:18098/assets/session.css
+grep -qi '^Content-Type: text/css' "$assetdir/css.h" || fail "bundle css type"
+
+shell=$(curl -s http://127.0.0.1:18098/subscribe)
+echo "$shell" | grep -q 'href="/assets/session.css"' || fail "shell links the build css"
+echo "$shell" | grep -q 'src="/assets/app.js"' || fail "shell entry is the bundle"
+
+curl -s -D "$assetdir/miss.h" -o "$assetdir/miss.out" http://127.0.0.1:18098/assets/nope.js
+grep -q '404' "$assetdir/miss.h" || fail "unknown asset 404"
+grep -qi '^Content-Type: application/problem+json' "$assetdir/miss.h" || fail "unknown asset is problem+json"
+if grep -qi 'text/html' "$assetdir/miss.h"; then fail "unknown asset rendered as a page"; fi
+
+fresh=$(curl -s -o /dev/null -w '%{http_code}' -H "If-None-Match: $etag" \
+  http://127.0.0.1:18098/assets/app.js)
+[ "$fresh" = "304" ] || fail "asset revalidation (got $fresh)"
+rm -rf "$assetdir"
 
 echo "inertia extras integration: ok"

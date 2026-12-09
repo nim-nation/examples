@@ -52,8 +52,10 @@ Nimony. Leer antes de editar: `AGENTS.md` de la raíz del workspace
   `ui-dist/` si hay UI + `.env.example` + README. Las apps cargan
   `.env` con `loam/boot` al boot (process env gana), como helm-app:
   nada de wrappers shell. El binario es para el
-  OS/arch de build. Hasta que stratus sirva estáticos (planes 09/10), los
-  bundles Inertia necesitan un proxy que sirva `ui-dist/` en `/assets/`.
+  OS/arch de build. Los bundles Inertia sirven su propio `ui-dist/`: el
+  adapter (`inertia(ui = "ui-dist/assets")`) lo lee al boot y responde
+  `/assets/*` desde memoria, con no-cache + ETag. No hay proxy. Un rebuild
+  de la UI requiere reiniciar el binario (snapshot del boot).
 - Al agregar una app: crear `apps/<app>/<app>.nimble` + `src/main.nim` +
   `README.md` (qué demuestra y cómo correrla), sumarla a la lista de
   paquetes del README raíz y correr `make pin` (bootstrap y el Makefile

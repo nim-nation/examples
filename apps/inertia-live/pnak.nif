@@ -1,9 +1,9 @@
 (.nif27)
 (stmts
- (requires "file\3A//../../../packages/demokit" "9d93bd7d16a9afac8e1196da4c53b361bb7a60e4")
+ (requires "file\3A//../../../packages/demokit" "650b0d176e68538023cbe632d0330c5bb3946322")
  (requires "https\3A//github.com/nim-nation/glyph" "b94952b084bbfa18ec694bdfe525987b2bc6dfcc")
  (requires "https\3A//github.com/nim-nation/jot" "8dabfc84044239d82af0cbc2bf6f5ed7f67d33a4")
  (requires "https\3A//github.com/nim-nation/loam" "afdac98186d9036650223ebd8857c8276ed1fb04")
  (requires "https\3A//github.com/nim-nation/pulse" "ba623d24dc26e19a25ca66e11e4dd02c3a195053")
- (requires "https\3A//github.com/nim-nation/stratus" "f36f332f95bbaa41293c5fa76797170440f1d504082235cc0bcbb6aea530c3b4")
+ (requires "https\3A//github.com/nim-nation/stratus" "92b68115af87fd3c93e4eff03d321fa01f212fa5bf985d96b6f49fc67b6ecdb9")
  (requires "https\3A//github.com/nim-nation/vessel" "770dfd9f54997bc6a93a7db10f189a53e0e5d0ce"))

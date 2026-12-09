@@ -42,7 +42,7 @@ proc snapshot(): seq[string] =
   release(msgLock)
 
 proc chatPage(x: Exchange) {.passive.} =
-  x.respondPage(page("Chat")
+  x.respond(page("Chat")
     .live("messages", snapshot(),
       listeners = @[liveListener(livePublic(LiveChannelName),
                                  @["message.created"])])
@@ -57,7 +57,7 @@ proc sendMessage(x: Exchange) {.passive.} =
     text = ""
 
   if text.len == 0:
-    x.respondPage(page("Chat")
+    x.respond(page("Chat")
       .put("messages", snapshot())
       .error("text", "Write a message first.")
       .withTitle("Live chat"), status = 422)
@@ -82,7 +82,8 @@ let app = stratus(newGraph())
   .around(inertiaMiddleware(inertia(
     version = "1",
     title = "Nimony × drift — live",
-    entry = entryFromEnv("/src/live.tsx"))))
+    entry = entryFromEnv("/src/live.tsx"),
+    ui = "ui-dist/assets")))
   .mount("/", routes()
     .get("/", chatPage)
     .post("/messages", sendMessage)
