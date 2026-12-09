@@ -111,6 +111,7 @@ sh tests/inertia_extras.sh   # live props + sesiones Inertia (puertos 18084/1808
 sh tests/helm_session.sh     # sesión + CSRF + SQLite end-to-end (puerto 18099)
 ```
 
-CI (`.github/workflows/ci.yml`) instala el toolchain y las dependencias,
-compila las apps en release y corre ambos scripts de integración contra
-servidores reales con `curl`. No instala la UI (drift, ver arriba).
+CI (`.github/workflows/ci.yml`) corre el job `build` en matriz por app
+(una leg por cada paquete de `apps/`: bootstrap + compilación release,
+con artefacto por app) y después el job `integration` con ambos scripts
+contra servidores reales `curl`. No instala la UI (drift, ver arriba).

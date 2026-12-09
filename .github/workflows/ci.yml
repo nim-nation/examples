@@ -16,29 +16,44 @@ concurrency:
 env:
   NIMONY_REF: ${{ vars.NIMONY_REF || 'master' }}
 
-# Application repo (not a package): full-stack demos that need generated
-# assets, live servers and fixed ports. The jobs are custom on purpose.
+# Monorepo of Nimony app packages (apps/*/ with their own .nimble,
+# pnak.nif lockfile and deps/). The fetch-deps composite assumes a single
+# root package, so CI drives bootstrap.sh per app instead: the build job
+# compiles every app on its own matrix leg, and integration runs the
+# shell tests against real servers. There is no UI job yet: pnpm install
+# needs the sibling drift/ checkout because @nimgular/drift is not
+# published to npm (nimony/plans/08-drift-npm-publish.md).
 jobs:
   build:
-    name: build
+    name: build (${{ matrix.app }})
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [helm-app, inertia-live, inertia-session]
     steps:
       - uses: actions/checkout@v7
-      - uses: nim-nation/actions/fetch-deps@v1
-      - name: Build apps (release)
+      - uses: nim-nation/actions/setup-nimony@v1
+      - name: Restore deps cache
+        uses: actions/cache@v5
+        with:
+          path: apps/${{ matrix.app }}/deps
+          key: nimony-deps-${{ matrix.app }}-${{ hashFiles(format('apps/{0}/{0}.nimble', matrix.app), format('apps/{0}/pnak.nif', matrix.app)) }}
+      - name: Fetch dependencies (link files + pnak)
+        run: sh bootstrap.sh ${{ matrix.app }}
+      - name: Build app (release)
         run: |
           set -eu
           out="$RUNNER_TEMP/bin"
           mkdir -p "$out"
-          for app in helm-app inertia-live inertia-session; do
-            nimony c -d:release -o:"$out/$app" "apps/$app/main.nim"
-          done
-      - name: Upload binaries
+          cd "apps/${{ matrix.app }}"
+          nimony c -d:release -o:"$out/${{ matrix.app }}" src/main.nim
+      - name: Upload binary
         uses: actions/upload-artifact@v4
         with:
-          name: examples-bin
-          path: ${{ runner.temp }}/bin
+          name: examples-${{ matrix.app }}
+          path: ${{ runner.temp }}/bin/${{ matrix.app }}
           if-no-files-found: error
           retention-days: 7
 
@@ -49,7 +64,14 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-      - uses: nim-nation/actions/fetch-deps@v1
+      - uses: nim-nation/actions/setup-nimony@v1
+      - name: Restore deps cache
+        uses: actions/cache@v5
+        with:
+          path: apps/*/deps
+          key: nimony-deps-integration-${{ hashFiles('apps/*/*.nimble', 'apps/*/pnak.nif') }}
+      - name: Fetch dependencies (link files + pnak)
+        run: sh bootstrap.sh
       - name: Inertia extras (live props + sessions)
         run: sh tests/inertia_extras.sh
       - name: Helm session (SQLite + CSRF)
