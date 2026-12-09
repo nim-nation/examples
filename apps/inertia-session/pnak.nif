@@ -1,7 +1,7 @@
 (.nif27)
 (stmts
  (requires "https\3A//github.com/nim-nation/anchor" "e52a09e448b13a8ee57578b1057fc66bf99b0048")
- (requires "file\3A//../../../packages/demokit" "650b0d176e68538023cbe632d0330c5bb3946322")
+ (requires "file\3A//../../../packages/demokit" "cb92b27e1e38eb1a01e4a68f40669fe3029f1d24")
  (requires "https\3A//github.com/nim-nation/glyph" "b94952b084bbfa18ec694bdfe525987b2bc6dfcc")
  (requires "https\3A//github.com/nim-nation/helm" "f8018621df095643a5570baf4ba3d66fa9ee675f")
  (requires "https\3A//github.com/nim-nation/jot" "8dabfc84044239d82af0cbc2bf6f5ed7f67d33a4")
