@@ -11,7 +11,7 @@ srcDir        = "src"
 
 requires "nim >= 0.6.5"
 requires "https://github.com/nim-nation/vessel#v0.1.0"
-requires "https://github.com/nim-nation/stratus#v0.5.2"
+requires "https://github.com/nim-nation/stratus#v0.6.0"
 requires "https://github.com/nim-nation/siphon#v0.1.0"
 requires "https://github.com/nim-nation/anchor#v0.1.0"
 requires "https://github.com/nim-nation/helm#v0.1.0"

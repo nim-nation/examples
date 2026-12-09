@@ -29,8 +29,9 @@ del proceso. Defaults sin `.env` ni env: `STRATUS_PORT` (default
 18084) y `STRATUS_INERTIA_ENTRY` (default `/src/live.tsx`).
 
 En un bundle (`make dist APP=inertia-live`) el mismo binario sirve el
-build: `STRATUS_INERTIA_ENTRY=/assets/app.js` y `ui-dist/assets` junto al
-binario. No hace falta Vite ni un proxy.
+build: `STRATUS_INERTIA_ENTRY=/assets/app.js` y `ui-dist/assets` en el cwd
+del binario (corrélo desde `dist/inertia-live/`). No hace falta Vite ni un
+proxy.
 
 La página `Chat` y el layout compartidos viven en `packages/ui`
 (`@examples/ui`); el entry de este demo está en `ui/src/live.tsx`.

@@ -90,8 +90,9 @@ Los bundles Inertia leen `.env` al arrancar vía `loam/boot` (como
 helm-app; el env del proceso gana sobre el archivo). En el repo no hay
 `.env`: los demos corren con los defaults de dev (`/src/*.tsx`, Vite
 sirve). `make dist` **genera** `.env.example` en `dist/<app>/` con el
-entry del bundle (`/assets/app.js`) y el puerto; copiarlo a `.env` al
-lado del binario antes de correr. El binario sirve `ui-dist/` él mismo (el
+entry del bundle (`/assets/app.js`) y el puerto; copiarlo a `.env` en el
+mismo directorio desde el que corrés el binario (`ui` y `.env` son relativos
+al cwd). El binario sirve `ui-dist/` él mismo (el
 adapter lo lee al boot, sin proxy); un rebuild de la UI requiere reiniciar.
 Las
 apps siguen usando configs de desarrollo (`development*`, store en
@@ -107,6 +108,10 @@ Los bundles ya no necesitan proxy, pero los demos **no son producción**:
 - `inertia-session`: `newMemoryStore()` (las sesiones se pierden al
   reiniciar) + `developmentSessionConfig`.
 - `inertia-live`: estado, hub y mensajes en memoria; una sola instancia.
+- `inertia-live`/`inertia-session`: `inertia(version = "1")` es una
+  constante: el handshake de versión no invalida el cliente después de un
+  rebuild de la UI. La versión tiene que salir del build (hash del entry;
+  ver `stratus/docs/enhancements/vite-assets.md`).
 
 El hardening —`APP_ENV=production`, sin key de fallback, store SQLite y
 configs de producción— es el workstream B de
